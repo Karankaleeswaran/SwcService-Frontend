@@ -1,10 +1,29 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import "./BookService.css";
-import { getBrands } from "../api";
+import Modal from "./Modal";
+
+// Hard-coded watch brands (no backend required)
+const BRANDS = [
+  { id: 1, brandName: "Titan" },
+  { id: 2, brandName: "Fastrack" },
+  { id: 3, brandName: "Sonata" },
+  { id: 4, brandName: "Casio" },
+  { id: 5, brandName: "Timex" },
+  { id: 6, brandName: "Fossil" },
+  { id: 7, brandName: "Rolex" },
+  { id: 8, brandName: "Ajanta Wall Clocks" },
+  { id: 9, brandName: "Other" },
+];
 
 function BookService({ setCurrentPage }) {
-  const [brands, setBrands] = useState([]);
   const [previews, setPreviews] = useState([]);
+
+  const [modal, setModal] = useState({
+    show: false,
+    type: "success",
+    title: "",
+    message: "",
+  });
 
   const [form, setForm] = useState({
     brand: "",
@@ -30,12 +49,6 @@ function BookService({ setCurrentPage }) {
     "Watch Stopped",
   ];
 
-  useEffect(() => {
-    getBrands()
-      .then((res) => setBrands(res.data))
-      .catch((err) => console.error(err));
-  }, []);
-
   const handleCheckbox = useCallback((issue, event) => {
     event.stopPropagation();
 
@@ -55,7 +68,12 @@ function BookService({ setCurrentPage }) {
       const videos = files.filter((f) => f.type.startsWith("video"));
 
       if (images.length !== 2 || videos.length !== 1) {
-        alert("Please upload exactly 2 Images and 1 Video.");
+        setModal({
+          show: true,
+          type: "error",
+          title: "Upload Error",
+          message: "Please upload exactly 2 Images and 1 Video.",
+        });
         e.target.value = "";
         setPreviews([]);
         return;
@@ -91,7 +109,12 @@ function BookService({ setCurrentPage }) {
 
       console.log(form);
 
-      alert("🎉 Your Watch Service Request has been Submitted Successfully!");
+      setModal({
+        show: true,
+        type: "success",
+        title: "Order Placed Successfully",
+        message: "Your Watch Service Request has been submitted successfully!",
+      });
 
       setForm({
         brand: "",
@@ -112,12 +135,14 @@ function BookService({ setCurrentPage }) {
     [form],
   );
 
+  const closeModal = () => {
+    setModal((prev) => ({ ...prev, show: false }));
+  };
+
   return (
     <div className="service-wrapper">
       <form className="service-card" onSubmit={handleSubmit}>
         <div className="service-title">
-          
-
           <p>
             Trusted Since <strong>1975</strong> • Professional Watch Care •
             Premium Customer Service
@@ -125,17 +150,15 @@ function BookService({ setCurrentPage }) {
         </div>
         {/* BRAND */}
         <div className="input-group">
-          
-
           <select
             value={form.brand}
             onChange={(e) => updateFormField("brand", e.target.value)}
             required
-            style={{backgroundColor: "black"}}
+            style={{ backgroundColor: "black" }}
           >
             <option value="">Choose Brand</option>
 
-            {brands.map((b) => (
+            {BRANDS.map((b) => (
               <option key={b.id} value={b.brandName}>
                 {b.brandName}
               </option>
@@ -144,8 +167,6 @@ function BookService({ setCurrentPage }) {
         </div>
         {/* MODEL */}
         <div className="input-group">
-          
-
           <input
             type="text"
             placeholder="Example : Titan NK3718910"
@@ -156,8 +177,6 @@ function BookService({ setCurrentPage }) {
         </div>
         {/* ISSUES */}
         <div className="issues-field-container">
-          
-
           <div className="checkbox-group">
             {issuesList.map((issue, index) => (
               <label
@@ -185,8 +204,6 @@ function BookService({ setCurrentPage }) {
         <br />
         {/* OTHER ISSUE */}
         <div className="input-group">
-          
-
           <textarea
             value={form.otherIssue}
             onChange={(e) => updateFormField("otherIssue", e.target.value)}
@@ -195,8 +212,6 @@ function BookService({ setCurrentPage }) {
         </div>
         {/* FILE UPLOAD */}
         <div className="input-group">
-          
-
           <div className={`file-box ${previews.length ? "uploaded" : ""}`}>
             <input
               type="file"
@@ -228,8 +243,6 @@ function BookService({ setCurrentPage }) {
         </div>
         {/* ADDRESS */}
         <div className="input-group">
-          
-
           <textarea
             value={form.address}
             onChange={(e) => updateFormField("address", e.target.value)}
@@ -240,8 +253,6 @@ function BookService({ setCurrentPage }) {
         {/* ADDRESS GRID */}
         <div className="address-grid">
           <div className="input-group">
-            
-
             <input
               type="text"
               value={form.city}
@@ -252,8 +263,6 @@ function BookService({ setCurrentPage }) {
           </div>
 
           <div className="input-group">
-            
-
             <input
               type="text"
               value={form.state}
@@ -264,8 +273,6 @@ function BookService({ setCurrentPage }) {
           </div>
 
           <div className="input-group">
-            
-
             <input
               type="text"
               maxLength="6"
@@ -291,6 +298,14 @@ function BookService({ setCurrentPage }) {
           </button>
         </div>
       </form>
+
+      <Modal
+        show={modal.show}
+        type={modal.type}
+        title={modal.title}
+        message={modal.message}
+        onClose={closeModal}
+      />
     </div>
   );
 }

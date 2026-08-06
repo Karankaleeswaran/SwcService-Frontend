@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { loginUser } from "../api";
+import { loginUserLocal } from "../utils/localAuth";
+import Modal from "./Modal";
 import "./Login.css";
 
 function Login({ setLoggedIn, setShowRegister }) {
@@ -8,22 +9,46 @@ function Login({ setLoggedIn, setShowRegister }) {
     password: ""
   });
 
+  const [modal, setModal] = useState({
+    show: false,
+    type: "success",
+    title: "",
+    message: ""
+  });
+
   const handleChange = (e) => {
     setUser({ ...user, [e.target.name]: e.target.value });
   };
 
-  const handleLogin = async (e) => {
+  const closeModal = () => {
+    const wasSuccess = modal.type === "success";
+    setModal((prev) => ({ ...prev, show: false }));
+
+    // Move to Home only after the success popup is closed
+    if (wasSuccess) {
+      setLoggedIn(true);
+    }
+  };
+
+  const handleLogin = (e) => {
     e.preventDefault();
 
     try {
-      const res = await loginUser(user);
+      loginUserLocal(user);
 
-      if (res.data && res.data.id) {
-        setLoggedIn(true);
-        alert("Login successful");
-      }
+      setModal({
+        show: true,
+        type: "success",
+        title: "Login Successful",
+        message: "Welcome back! You have logged in successfully."
+      });
     } catch (err) {
-      alert(err.response?.data || "Invalid email or password");
+      setModal({
+        show: true,
+        type: "error",
+        title: "Login Failed",
+        message: err.message || "Invalid email or password."
+      });
     }
   };
 
@@ -69,6 +94,14 @@ function Login({ setLoggedIn, setShowRegister }) {
           <span onClick={() => setShowRegister(true)}>Register</span>
         </p>
       </form>
+
+      <Modal
+        show={modal.show}
+        type={modal.type}
+        title={modal.title}
+        message={modal.message}
+        onClose={closeModal}
+      />
     </div>
   );
 }

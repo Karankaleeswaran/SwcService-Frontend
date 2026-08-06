@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { registerUser } from "../api";
+import { registerUserLocal } from "../utils/localAuth";
+import Modal from "./Modal";
 import "./Register.css";
 
 function Register({ setShowRegister }) {
@@ -9,19 +10,48 @@ function Register({ setShowRegister }) {
     password: ""
   });
 
+  const [modal, setModal] = useState({
+    show: false,
+    type: "success",
+    title: "",
+    message: ""
+  });
+
   const handleChange = (e) => {
     setUser({ ...user, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e) => {
+  const closeModal = () => {
+    const wasSuccess = modal.type === "success";
+    setModal((prev) => ({ ...prev, show: false }));
+
+    // Go back to the Login page only after the success popup is closed
+    if (wasSuccess) {
+      setShowRegister(false);
+    }
+  };
+
+  const handleSubmit = (e) => {
     e.preventDefault();
 
     try {
-      await registerUser(user);
-      alert("Registration successful!");
-      setShowRegister(false); // go back to login
+      registerUserLocal(user);
+
+      setModal({
+        show: true,
+        type: "success",
+        title: "Registration Successful",
+        message: "Your account has been created. Please login to continue."
+      });
+
+      setUser({ username: "", email: "", password: "" });
     } catch (err) {
-      alert("Error during registration");
+      setModal({
+        show: true,
+        type: "error",
+        title: "Registration Failed",
+        message: err.message || "Something went wrong during registration."
+      });
     }
   };
 
@@ -80,6 +110,14 @@ function Register({ setShowRegister }) {
           <span onClick={() => setShowRegister(false)}>Login</span>
         </p>
       </form>
+
+      <Modal
+        show={modal.show}
+        type={modal.type}
+        title={modal.title}
+        message={modal.message}
+        onClose={closeModal}
+      />
     </div>
   );
 }

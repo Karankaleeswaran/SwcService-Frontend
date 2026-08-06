@@ -4,9 +4,11 @@ import Login from "./components/Login";
 import Home from "./components/Home";
 import BookService from "./components/BookService";
 import ShopDetails from "./components/ShopDetails";
+import { getCurrentUser } from "./utils/localAuth";
 
 function App() {
-  const [loggedIn, setLoggedIn] = useState(false);
+  // Stay logged in across page refreshes if a session already exists in localStorage
+  const [loggedIn, setLoggedIn] = useState(() => !!getCurrentUser());
   const [showRegister, setShowRegister] = useState(false);
   const [currentPage, setCurrentPage] = useState("home");
 

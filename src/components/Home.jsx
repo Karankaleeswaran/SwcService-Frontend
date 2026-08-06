@@ -1,7 +1,13 @@
 import React from "react";
 import "./Home.css";
+import { logoutUserLocal } from "../utils/localAuth";
 
 function Home({ setLoggedIn, setCurrentPage }) {
+  const handleLogout = () => {
+    logoutUserLocal();
+    setLoggedIn(false);
+  };
+
   return (
     <div className="home-container">
       <div className="overlay">
@@ -52,7 +58,7 @@ function Home({ setLoggedIn, setCurrentPage }) {
               Book Watch Service
             </button>
 
-            <button className="logout-btn" onClick={() => setLoggedIn(false)}>
+            <button className="logout-btn" onClick={handleLogout}>
               🚪 Logout
             </button>
           </div>
